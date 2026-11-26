@@ -2,10 +2,11 @@ import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Colors } from "../constants/theme";
+import { GroceryProvider } from "../context/GroceryContext";
 
 export default function RootLayout() {
   return (
-    <>
+    <GroceryProvider>
       <StatusBar style="light" />
 
       <Tabs
@@ -62,6 +63,6 @@ export default function RootLayout() {
           }}
         />
       </Tabs>
-    </>
+    </GroceryProvider>
   );
 }
