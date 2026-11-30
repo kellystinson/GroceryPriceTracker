@@ -1,10 +1,28 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file priceHistory.js
+ * @description Processes historical grocery price records, calculates
+ *              store-specific price changes, and generates price summaries.
+ * @author Kelly Stinson
+ */
+
 import {
   calculateUnitPrice,
   calculatePriceChange,
   areUnitsCompatible,
 } from "./priceCalculations.js";
 
-// Compare observations only within the same item, store and measurement category.
+/**
+ * Builds newest-first history with changes calculated against the preceding compatible
+ * observation at the same store.
+ *
+ * @param {Object[]} records - Saved grocery price records.
+ * @param {string} itemId - Identifier of the selected grocery item.
+ * @param {string} referenceUnit - Unit used to determine compatible measurements.
+ * @param {string} [store=""] - Lowercase, trimmed store key; empty includes all stores.
+ * @returns {Object[]} Records enriched with pricing calculations, changes, and previous dates.
+ */
 export function getPriceHistory(records, itemId, referenceUnit, store = "") {
   const ordered = records
     .filter(
@@ -43,6 +61,12 @@ export function getPriceHistory(records, itemId, referenceUnit, store = "") {
     .reverse();
 }
 
+/**
+ * Summarizes normalized prices from an already newest-first history.
+ *
+ * @param {Object[]} history - Processed history records.
+ * @returns {Object|null} Latest record and lowest and highest prices, or null for empty history.
+ */
 export function summarizeHistory(history) {
   if (!history.length) return null;
   const prices = history.map((record) => record.calculation.unitPrice);

@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file units.js
+ * @description Defines supported units of measure, measurement
+ *              categories, and unit conversion information.
+ * @author Kelly Stinson
+ */
+
 export const Units = [
   { value: "oz", label: "Ounces (oz)", category: "weight", factor: 1 },
   { value: "lb", label: "Pounds (lb)", category: "weight", factor: 16 },

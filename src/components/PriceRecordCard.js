@@ -1,13 +1,28 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file PriceRecordCard.js
+ * @description Displays saved grocery price records and provides
+ *              record deletion functionality.
+ * @author Kelly Stinson
+ */
+
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-
 import Ionicons from "@expo/vector-icons/Ionicons";
-
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
 import { PromotionOptions } from "../constants/promotions";
 import { calculateUnitPrice, formatCurrency } from "../utils/priceCalculations";
-
 import { formatDate } from "../utils/dateUtils";
 
+/**
+ * Displays a saved price record and optionally offers a delete action.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Object} props.record - Saved grocery price record.
+ * @param {string} props.itemName - Grocery item display name.
+ * @param {function(string): void} [props.onDelete] - Callback receiving the record identifier.
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function PriceRecordCard({ record, itemName, onDelete }) {
   const result = calculateUnitPrice(record);
 

@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file priceCalculations.test.mjs
+ * @description Unit tests for promotional pricing, unit price calculations,
+ *              measurement conversions, validation, and price changes.
+ * @author Kelly Stinson
+ */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 

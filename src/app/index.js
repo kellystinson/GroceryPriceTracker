@@ -1,5 +1,13 @@
-import { useState } from "react";
+/**
+ * Grocery Price Tracker
+ *
+ * @file index.js
+ * @description Provides the grocery price entry form,
+ *              live pricing calculations, and saved record management.
+ * @author Kelly Stinson
+ */
 
+import { useState } from "react";
 import {
   View,
   Text,
@@ -9,24 +17,25 @@ import {
   ActivityIndicator,
   Keyboard,
 } from "react-native";
-
 import Screen from "../components/Screen";
 import FormField from "../components/FormField";
 import SelectField from "../components/SelectField";
 import PriceRecordCard from "../components/PriceRecordCard";
-
 import { useGrocery } from "../context/GroceryContext";
-
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
-
 import { Units } from "../constants/units";
-
 import { Promotions, PromotionOptions } from "../constants/promotions";
-
 import { calculateUnitPrice, formatCurrency } from "../utils/priceCalculations";
-
 import { getTodayDate } from "../utils/dateUtils";
+import { getStoreOptions, normalizeStoreName } from "../utils/selectionOptions";
 
+const NEW_STORE = "new-store";
+
+/**
+ * Creates default entry fields with regular pricing, ounces, and today’s local date.
+ *
+ * @returns {Object} Initial form values.
+ */
 function createInitialForm() {
   return {
     name: "",
@@ -39,6 +48,12 @@ function createInitialForm() {
   };
 }
 
+/**
+ * Renders the price entry form, live price preview, store selection, and saved price
+ * records.
+ *
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function GroceryItemsScreen() {
   const {
     items,
@@ -50,10 +65,17 @@ export default function GroceryItemsScreen() {
   } = useGrocery();
 
   const [form, setForm] = useState(createInitialForm);
+  const [addingStore, setAddingStore] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  /**
+   * Updates a form field and clears previous validation and success messages.
+   *
+   * @param {string} field - Form property to update.
+   * @param {string} value - New field value.
+   */
   function updateField(field, value) {
     setForm((previous) => ({
       ...previous,
@@ -62,6 +84,38 @@ export default function GroceryItemsScreen() {
 
     setFormError("");
     setSuccessMessage("");
+  }
+
+  const existingStores = getStoreOptions(priceRecords);
+  const selectedStoreKey = `store:${normalizeStoreName(form.store)}`;
+  // Keep the selected store available even if its last record was deleted.
+  const storeOptions = [...existingStores];
+  if (
+    !addingStore &&
+    form.store &&
+    !storeOptions.some((option) => option.value === selectedStoreKey)
+  ) {
+    storeOptions.push({ value: selectedStoreKey, label: form.store });
+    storeOptions.sort((a, b) => a.label.localeCompare(b.label));
+  }
+  storeOptions.push({ value: NEW_STORE, label: "+ Add New Store" });
+
+  /**
+   * Selects an existing retailer or enables entry of a new store.
+   *
+   * @param {string} value - Store option key or add-new sentinel.
+   */
+  function handleStoreChange(value) {
+    if (value === NEW_STORE) {
+      setAddingStore(true);
+      updateField("store", "");
+    } else {
+      setAddingStore(false);
+      updateField(
+        "store",
+        storeOptions.find((option) => option.value === value)?.label || "",
+      );
+    }
   }
 
   // Calculate the unit price as the user enters values.
@@ -73,6 +127,12 @@ export default function GroceryItemsScreen() {
     // Incomplete or invalid input does not have a preview.
   }
 
+  /**
+   * Validates and saves the entry, then resets the form to today while retaining the
+   * store. Reports errors without clearing the form.
+   *
+   * @returns {Promise<void>} Resolves after the save attempt finishes.
+   */
   async function handleSave() {
     if (isSaving) return;
 
@@ -112,9 +172,14 @@ export default function GroceryItemsScreen() {
     setIsSaving(true);
 
     try {
-      await addPriceRecord(form);
+      const store =
+        existingStores.find((option) => option.value === selectedStoreKey)
+          ?.label || form.store.trim();
+      await addPriceRecord({ ...form, store });
 
-      setForm(createInitialForm());
+      // Reset the date to the local day of the successful save.
+      setForm({ ...createInitialForm(), store, date: getTodayDate() });
+      setAddingStore(false);
       setSuccessMessage("Grocery price saved successfully.");
 
       Keyboard.dismiss();
@@ -125,6 +190,11 @@ export default function GroceryItemsScreen() {
     }
   }
 
+  /**
+   * Prompts for confirmation before deleting a saved price record.
+   *
+   * @param {string} recordId - Identifier of the record to delete.
+   */
   function handleDelete(recordId) {
     Alert.alert(
       "Delete Price",
@@ -186,14 +256,23 @@ export default function GroceryItemsScreen() {
           onChangeText={(value) => updateField("name", value)}
         />
 
-        <FormField
+        <SelectField
           label="Store"
-          placeholder="e.g. Publix"
-          value={form.store}
-          autoCapitalize="words"
-          editable={!isSaving}
-          onChangeText={(value) => updateField("store", value)}
+          value={addingStore ? NEW_STORE : form.store ? selectedStoreKey : ""}
+          options={storeOptions}
+          disabled={isSaving}
+          onChange={handleStoreChange}
         />
+        {addingStore && (
+          <FormField
+            label="New Store Name"
+            placeholder="e.g. Publix"
+            value={form.store}
+            autoCapitalize="words"
+            editable={!isSaving}
+            onChangeText={(value) => updateField("store", value)}
+          />
+        )}
 
         <FormField
           label="Package Price ($)"
@@ -253,7 +332,8 @@ export default function GroceryItemsScreen() {
             </Text>
 
             <Text style={styles.previewDetails}>
-              {preview.packageCount} package(s)
+              {preview.packageCount}{" "}
+              {preview.packageCount === 1 ? "package" : "packages"}
               {" · "}
               {formatCurrency(preview.totalCost)} total
             </Text>

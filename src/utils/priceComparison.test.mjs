@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file priceComparison.test.mjs
+ * @description Unit tests for store price comparisons, best deal
+ *              identification, compatible measurements, and savings.
+ * @author Kelly Stinson
+ */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 

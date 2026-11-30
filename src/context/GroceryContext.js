@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file GroceryContext.js
+ * @description Manages shared grocery data, application state,
+ *              and persistent storage operations.
+ * @author Kelly Stinson
+ */
+
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import {
@@ -10,10 +19,22 @@ import { calculateUnitPrice } from "../utils/priceCalculations";
 
 const GroceryContext = createContext(null);
 
+/**
+ * Generates a record identifier using the current timestamp and a random suffix.
+ *
+ * @returns {string} Generated identifier.
+ */
 function createId() {
   return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
 }
 
+/**
+ * Provides shared grocery state and serializes persistent data updates.
+ *
+ * @param {Object} props - Component properties.
+ * @param {React.ReactNode} props.children - Components that consume grocery context.
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export function GroceryProvider({ children }) {
   const [data, setData] = useState(createEmptyData);
   const [isLoading, setIsLoading] = useState(true);
@@ -23,8 +44,12 @@ export function GroceryProvider({ children }) {
   const readyRef = useRef(false);
   const saveQueue = useRef(Promise.resolve());
 
-  // Load saved records when the application starts.
   useEffect(() => {
+    /**
+     * Loads saved data into state and records any loading error.
+     *
+     * @returns {Promise<void>} Resolves after initialization finishes.
+     */
     async function initialize() {
       try {
         const savedData = await loadGroceryData();
@@ -43,7 +68,13 @@ export function GroceryProvider({ children }) {
     initialize();
   }, []);
 
-  // Save changes in order to prevent overlapping writes.
+  /**
+   * Queues a data transformation, persists its result, then updates shared state.
+   *
+   * @param {function(Object): Object} updater - Function that produces the next grocery data.
+   * @returns {Promise<void>} Resolves after persistence and state update.
+   * @throws {Error} If data is unavailable or the update fails.
+   */
   function updateData(updater) {
     const operation = saveQueue.current.then(async () => {
       if (!readyRef.current) {
@@ -67,7 +98,13 @@ export function GroceryProvider({ children }) {
     return operation;
   }
 
-  // Add a grocery item and its associated price record.
+  /**
+   * Validates and saves a grocery price, reusing an item with the same name when possible.
+   *
+   * @param {Object} input - Item name, store, price, package quantity, unit, promotion, and observation date.
+   * @returns {Promise<void>} Resolves after the record is saved.
+   * @throws {Error} If validation or persistence fails.
+   */
   async function addPriceRecord(input) {
     const name = input.name.trim();
     const store = input.store.trim();
@@ -136,7 +173,13 @@ export function GroceryProvider({ children }) {
     });
   }
 
-  // Delete a price record and remove unused grocery items.
+  /**
+   * Deletes a price record and removes grocery items that no longer have records.
+   *
+   * @param {string} recordId - Identifier of the record to delete.
+   * @returns {Promise<void>} Resolves after the deletion is saved.
+   * @throws {Error} If the data update fails.
+   */
   async function deletePriceRecord(recordId) {
     await updateData((currentData) => {
       const priceRecords = currentData.priceRecords.filter(
@@ -168,6 +211,12 @@ export function GroceryProvider({ children }) {
   );
 }
 
+/**
+ * Retrieves the shared grocery data and operations from context.
+ *
+ * @returns {Object} Grocery items, price records, loading state, errors, and mutation functions.
+ * @throws {Error} If called outside GroceryProvider.
+ */
 export function useGrocery() {
   const context = useContext(GroceryContext);
 

@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file HistoryCard.js
+ * @description Displays historical grocery price records and
+ *              indicators for price increases and decreases.
+ * @author Kelly Stinson
+ */
+
 import { View, Text, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
@@ -5,6 +14,14 @@ import { PromotionOptions } from "../constants/promotions";
 import { formatCurrency } from "../utils/priceCalculations";
 import { formatDate } from "../utils/dateUtils";
 
+/**
+ * Displays a historical price, promotion, observation date, and change from the previous
+ * store observation.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Object} props.record - History record enriched with calculations and change information.
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function HistoryCard({ record }) {
   const { calculation, change } = record;
   const percentage = change?.percentage;

@@ -1,8 +1,18 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file history.js
+ * @description Provides historical grocery price analysis, store filtering,
+ *              price summaries, and price change tracking.
+ * @author Kelly Stinson
+ */
+
 import { useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Screen from "../components/Screen";
 import SelectField from "../components/SelectField";
+import SearchableSelectField from "../components/SearchableSelectField";
 import HistoryCard from "../components/HistoryCard";
 import { useGrocery } from "../context/GroceryContext";
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
@@ -18,6 +28,12 @@ const categoryLabels = {
 };
 const ALL_STORES = "all";
 
+/**
+ * Renders grocery search, store and measurement filters, price summaries, and historical
+ * observations.
+ *
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function PriceHistoryScreen() {
   const { items, priceRecords, isLoading, error } = useGrocery();
   const [selectedItemId, setSelectedItemId] = useState("");
@@ -29,7 +45,7 @@ export default function PriceHistoryScreen() {
     .map((item) => ({ value: item.id, label: item.name }));
   const activeItemId = itemOptions.some((item) => item.value === selectedItemId)
     ? selectedItemId
-    : itemOptions[0]?.value;
+    : "";
   const itemRecords = sortNewestFirst(
     priceRecords.filter((record) => record.itemId === activeItemId),
   );
@@ -92,7 +108,7 @@ export default function PriceHistoryScreen() {
       {error && <Text style={styles.error}>{error}</Text>}
       {itemOptions.length > 0 && (
         <>
-          <SelectField
+          <SearchableSelectField
             label="Grocery Item"
             value={activeItemId}
             options={itemOptions}
@@ -113,15 +129,21 @@ export default function PriceHistoryScreen() {
               }}
             />
           )}
-          <SelectField
-            label="Store"
-            value={activeStore}
-            options={storeOptions}
-            onChange={setSelectedStore}
-          />
+          {activeItemId !== "" && (
+            <SelectField
+              label="Store"
+              value={activeStore}
+              options={storeOptions}
+              onChange={setSelectedStore}
+            />
+          )}
         </>
       )}
-      {summary ? (
+      {itemOptions.length > 0 && !activeItemId ? (
+        <Text style={styles.description}>
+          Search for and select an item to view its price history.
+        </Text>
+      ) : summary ? (
         <>
           <View style={styles.summary}>
             <View style={styles.summaryHeader}>
@@ -140,12 +162,17 @@ export default function PriceHistoryScreen() {
                 <Text style={styles.rangeLabel}>Lowest</Text>
                 <Text style={styles.rangePrice}>
                   {formatCurrency(summary.lowest, 3)}
+                  {" / "}
+                  {summary.latest.calculation.unit}
                 </Text>
               </View>
+
               <View style={styles.rangeCell}>
                 <Text style={styles.rangeLabel}>Highest</Text>
                 <Text style={styles.rangePrice}>
                   {formatCurrency(summary.highest, 3)}
+                  {" / "}
+                  {summary.latest.calculation.unit}
                 </Text>
               </View>
             </View>

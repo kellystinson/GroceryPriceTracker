@@ -1,12 +1,27 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file ComparisonCard.js
+ * @description Displays store price comparisons, promotional pricing,
+ *              normalized unit prices, and relative price differences.
+ * @author Kelly Stinson
+ */
+
 import { View, Text, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
-
 import { PromotionOptions } from "../constants/promotions";
 import { formatCurrency } from "../utils/priceCalculations";
 import { formatDate } from "../utils/dateUtils";
 
+/**
+ * Displays a ranked store price with promotion details and best-price or percentage-higher
+ * indicators.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Object} props.record - Comparison record enriched with pricing and ranking results.
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function ComparisonCard({ record }) {
   const promotion = PromotionOptions.find(
     (option) => option.value === record.promotion,
@@ -39,7 +54,8 @@ export default function ComparisonCard({ record }) {
       <Text style={styles.description}>{promotion?.label}</Text>
 
       <Text style={styles.description}>
-        Buy {result.packageCount} package(s)
+        Buy {result.packageCount}{" "}
+        {result.packageCount === 1 ? "package" : "packages"}
         {" · "}
         {formatCurrency(result.totalCost)} total
       </Text>
