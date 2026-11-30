@@ -1,6 +1,22 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file FormField.js
+ * @description Provides a reusable labeled text input component
+ *              with consistent application styling.
+ * @author Kelly Stinson
+ */
+
 import { View, Text, TextInput, StyleSheet } from "react-native";
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
 
+/**
+ * Renders a labeled text input and forwards remaining properties to TextInput.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.label - Visible and accessibility label.
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function FormField({ label, ...props }) {
   return (
     <View style={styles.container}>

@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file theme.js
+ * @description Defines shared application colors, spacing,
+ *              and border radius styling constants.
+ * @author Kelly Stinson
+ */
+
 export const Colors = {
   primary: "#286447",
   primaryLight: "#E8F3EB",

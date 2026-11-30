@@ -1,23 +1,26 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file compare.js
+ * @description Provides grocery item searching, store price comparisons,
+ *              and best deal identification.
+ * @author Kelly Stinson
+ */
+
 import { useState } from "react";
-
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
-
 import Ionicons from "@expo/vector-icons/Ionicons";
-
 import Screen from "../components/Screen";
 import SelectField from "../components/SelectField";
+import SearchableSelectField from "../components/SearchableSelectField";
 import ComparisonCard from "../components/ComparisonCard";
-
 import { useGrocery } from "../context/GroceryContext";
-
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
-
 import {
   comparePrices,
   calculateSavings,
   sortNewestFirst,
 } from "../utils/priceComparison";
-
 import { formatCurrency, getUnit } from "../utils/priceCalculations";
 
 const categoryLabels = {
@@ -26,6 +29,11 @@ const categoryLabels = {
   quantity: "Count",
 };
 
+/**
+ * Renders grocery search, compatible measurement selection, and ranked store comparisons.
+ *
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function ComparePricesScreen() {
   const { items, priceRecords, isLoading, error } = useGrocery();
 
@@ -39,10 +47,10 @@ export default function ComparePricesScreen() {
       label: item.name,
     }));
 
-  // Automatically select the first available item.
+  // Require an explicit item selection.
   const activeItemId = itemOptions.some((item) => item.value === selectedItemId)
     ? selectedItemId
-    : itemOptions[0]?.value;
+    : "";
 
   const itemRecords = sortNewestFirst(
     priceRecords.filter((record) => record.itemId === activeItemId),
@@ -125,7 +133,7 @@ export default function ComparePricesScreen() {
         </View>
       ) : (
         <>
-          <SelectField
+          <SearchableSelectField
             label="Grocery Item"
             value={activeItemId}
             options={itemOptions}
@@ -135,74 +143,82 @@ export default function ComparePricesScreen() {
             }}
           />
 
-          {categoryOptions.length > 1 && (
-            <SelectField
-              label="Compare By"
-              value={activeCategory}
-              options={categoryOptions}
-              onChange={setSelectedCategory}
-            />
-          )}
-
-          {best && (
-            <View style={styles.summary}>
-              <View style={styles.summaryHeader}>
-                <Ionicons name="trophy" size={22} color={Colors.primary} />
-
-                <Text style={styles.summaryLabel}>Best Recorded Price</Text>
-              </View>
-
-              <Text style={styles.bestStore}>
-                {bestStores.map((record) => record.store).join(", ")}
-              </Text>
-
-              <Text style={styles.bestPrice}>
-                {formatCurrency(best.calculation.unitPrice, 3)}
-                {" / "}
-                {best.calculation.unit}
-              </Text>
-
-              {bestStores.length > 1 && (
-                <Text style={styles.summaryDescription}>
-                  These stores have tied for the lowest unit price.
-                </Text>
-              )}
-
-              {nextPrice && (
-                <Text style={styles.summaryDescription}>
-                  {savings.toFixed(1)}% less than the next higher recorded unit
-                  price.
-                </Text>
-              )}
-
-              {comparisons.length === 1 && (
-                <Text style={styles.summaryDescription}>
-                  Add a price from another store to compare deals.
-                </Text>
-              )}
-            </View>
-          )}
-
-          <Text style={styles.sectionTitle}>
-            Store Comparison ({comparisons.length})
-          </Text>
-
-          {comparisons.map((record) => (
-            <ComparisonCard key={record.id} record={record} />
-          ))}
-
-          <View style={styles.notice}>
-            <Ionicons
-              name="information-circle-outline"
-              size={20}
-              color={Colors.textSecondary}
-            />
-
-            <Text style={styles.noticeText}>
-              Prices reflect the most recent manually entered records for each
-              store and may have changed.
+          {!activeItemId ? (
+            <Text style={styles.description}>
+              Search for and select an item to compare prices.
             </Text>
-          </View>
+          ) : (
+            <>
+              {categoryOptions.length > 1 && (
+                <SelectField
+                  label="Compare By"
+                  value={activeCategory}
+                  options={categoryOptions}
+                  onChange={setSelectedCategory}
+                />
+              )}
+
+              {best && (
+                <View style={styles.summary}>
+                  <View style={styles.summaryHeader}>
+                    <Ionicons name="trophy" size={22} color={Colors.primary} />
+
+                    <Text style={styles.summaryLabel}>Best Recorded Price</Text>
+                  </View>
+
+                  <Text style={styles.bestStore}>
+                    {bestStores.map((record) => record.store).join(", ")}
+                  </Text>
+
+                  <Text style={styles.bestPrice}>
+                    {formatCurrency(best.calculation.unitPrice, 3)}
+                    {" / "}
+                    {best.calculation.unit}
+                  </Text>
+
+                  {bestStores.length > 1 && (
+                    <Text style={styles.summaryDescription}>
+                      These stores have tied for the lowest unit price.
+                    </Text>
+                  )}
+
+                  {nextPrice && (
+                    <Text style={styles.summaryDescription}>
+                      {savings.toFixed(1)}% less than the next higher recorded
+                      unit price.
+                    </Text>
+                  )}
+
+                  {comparisons.length === 1 && (
+                    <Text style={styles.summaryDescription}>
+                      Add a price from another store to compare deals.
+                    </Text>
+                  )}
+                </View>
+              )}
+
+              <Text style={styles.sectionTitle}>
+                Store Comparison ({comparisons.length})
+              </Text>
+
+              {comparisons.map((record) => (
+                <ComparisonCard key={record.id} record={record} />
+              ))}
+
+              <View style={styles.notice}>
+                <Ionicons
+                  name="information-circle-outline"
+                  size={20}
+                  color={Colors.textSecondary}
+                />
+
+                <Text style={styles.noticeText}>
+                  Prices reflect the most recent manually entered records for
+                  each store and may have changed.
+                </Text>
+              </View>
+            </>
+          )}
         </>
       )}
     </Screen>

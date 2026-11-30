@@ -1,4 +1,17 @@
-// Return today's date in the device's local time zone.
+/**
+ * Grocery Price Tracker
+ *
+ * @file dateUtils.js
+ * @description Provides local date generation and formatting
+ *              utilities for grocery price observations.
+ * @author Kelly Stinson
+ */
+
+/**
+ * Returns the current date in the device’s local time zone.
+ *
+ * @returns {string} Local date in YYYY-MM-DD format.
+ */
 export function getTodayDate() {
   const today = new Date();
 
@@ -9,7 +22,12 @@ export function getTodayDate() {
   return `${year}-${month}-${day}`;
 }
 
-// Format a stored observation date for display.
+/**
+ * Formats a stored observation date without interpreting it as UTC.
+ *
+ * @param {string} value - Date in YYYY-MM-DD format.
+ * @returns {string} US English display date.
+ */
 export function formatDate(value) {
   const [year, month, day] = value.split("-").map(Number);
 

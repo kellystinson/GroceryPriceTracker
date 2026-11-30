@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file priceHistory.test.mjs
+ * @description Unit tests for historical pricing, store filtering,
+ *              chronological sorting, and price change calculations.
+ * @author Kelly Stinson
+ */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Promotions } from "../constants/promotions.js";

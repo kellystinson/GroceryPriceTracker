@@ -1,9 +1,23 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file _layout.js
+ * @description Configures application tab navigation and provides
+ *              shared grocery data context.
+ * @author Kelly Stinson
+ */
+
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Colors } from "../constants/theme";
 import { GroceryProvider } from "../context/GroceryContext";
 
+/**
+ * Configures the three application tabs, shared grocery provider, and status bar.
+ *
+ * @returns {React.JSX.Element} Rendered component.
+ */
 export default function RootLayout() {
   return (
     <GroceryProvider>

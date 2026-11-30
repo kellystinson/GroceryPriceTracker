@@ -1,6 +1,20 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file priceComparison.js
+ * @description Compares normalized grocery prices across stores,
+ *              identifies best deals, and calculates percentage savings.
+ * @author Kelly Stinson
+ */
+
 import { calculateUnitPrice, areUnitsCompatible } from "./priceCalculations.js";
 
-// Return records ordered from newest to oldest.
+/**
+ * Returns a copy sorted by observation date, then creation time, newest first.
+ *
+ * @param {Object[]} records - Saved grocery price records.
+ * @returns {Object[]} Sorted records without modifying the input.
+ */
 export function sortNewestFirst(records) {
   return [...records].sort(
     (first, second) =>
@@ -9,7 +23,15 @@ export function sortNewestFirst(records) {
   );
 }
 
-// Retrieve the most recent compatible price from each store.
+/**
+ * Selects the latest compatible record per store, ignoring store name case and surrounding
+ * whitespace.
+ *
+ * @param {Object[]} records - Saved grocery price records.
+ * @param {string} itemId - Identifier of the selected grocery item.
+ * @param {string} referenceUnit - Unit used to determine compatible measurements.
+ * @returns {Object[]} Latest matching records, one per store.
+ */
 export function getLatestStorePrices(records, itemId, referenceUnit) {
   const matchingRecords = records.filter(
     (record) =>
@@ -31,7 +53,15 @@ export function getLatestStorePrices(records, itemId, referenceUnit) {
   return Array.from(stores.values());
 }
 
-// Calculate and rank comparable prices.
+/**
+ * Ranks the latest compatible store prices by normalized unit price and marks tied best
+ * deals.
+ *
+ * @param {Object[]} records - Saved grocery price records.
+ * @param {string} itemId - Identifier of the selected grocery item.
+ * @param {string} referenceUnit - Unit used to determine compatible measurements.
+ * @returns {Object[]} Ranked records with calculations and differences from the lowest price.
+ */
 export function comparePrices(records, itemId, referenceUnit) {
   const latestRecords = getLatestStorePrices(records, itemId, referenceUnit);
 
@@ -63,7 +93,13 @@ export function comparePrices(records, itemId, referenceUnit) {
   });
 }
 
-// Calculate savings compared with another price.
+/**
+ * Calculates percentage savings relative to a higher comparison price.
+ *
+ * @param {number} bestPrice - Lowest unit price.
+ * @param {number} otherPrice - Comparison unit price.
+ * @returns {number} Percentage savings, or zero if no savings apply.
+ */
 export function calculateSavings(bestPrice, otherPrice) {
   if (otherPrice <= 0 || bestPrice >= otherPrice) {
     return 0;

@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file SelectField.js
+ * @description Provides a reusable dropdown selection component
+ *              with modal-based option selection.
+ * @author Kelly Stinson
+ */
+
 import { useState } from "react";
 import {
   View,
@@ -7,11 +16,27 @@ import {
   FlatList,
   StyleSheet,
 } from "react-native";
-
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Colors, Spacing, BorderRadius } from "../constants/theme";
 
-export default function SelectField({ label, value, options, onChange }) {
+/**
+ * Renders a labeled modal-based dropdown with controlled selection.
+ *
+ * @param {Object} props - Component properties.
+ * @param {string} props.label - Field label.
+ * @param {string} props.value - Selected option key.
+ * @param {Object[]} props.options - Options with value and label properties.
+ * @param {function(string): void} props.onChange - Receives the selected option key.
+ * @param {boolean} [props.disabled=false] - Whether selection is disabled.
+ * @returns {React.JSX.Element} Rendered component.
+ */
+export default function SelectField({
+  label,
+  value,
+  options,
+  onChange,
+  disabled = false,
+}) {
   const [visible, setVisible] = useState(false);
 
   const selected = options.find((option) => option.value === value);
@@ -23,6 +48,8 @@ export default function SelectField({ label, value, options, onChange }) {
       <TouchableOpacity
         style={styles.selector}
         accessibilityRole="button"
+        disabled={disabled}
+        accessibilityState={{ disabled }}
         accessibilityLabel={`${label}: ${selected?.label || "Select"}`}
         onPress={() => setVisible(true)}
       >

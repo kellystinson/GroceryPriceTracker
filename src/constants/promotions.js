@@ -1,3 +1,12 @@
+/**
+ * Grocery Price Tracker
+ *
+ * @file promotions.js
+ * @description Defines supported promotional pricing types
+ *              and their corresponding display options.
+ * @author Kelly Stinson
+ */
+
 export const Promotions = {
   REGULAR: "regular",
   BOGO: "bogo",
